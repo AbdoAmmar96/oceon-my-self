@@ -1,0 +1,113 @@
+import { useState } from 'react'
+import { Reveal } from '../components/Shared.jsx'
+import DrillBit from '../components/DrillBit.jsx'
+import { company } from '../data/site.js'
+
+const CHANNELS = [
+  { k: 'Head office', v: company.address, mono: false },
+  { k: 'Email', v: company.email, href: `mailto:${company.email}`, mono: true },
+  { k: 'Phone — Cyprus', v: company.phone, href: `tel:${company.phone.replace(/\s/g, '')}`, mono: true },
+  { k: 'Mobile', v: company.mobiles.join('  ·  '), mono: true },
+]
+
+export default function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', topic: 'Request a quote', msg: '' })
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  const submit = (e) => {
+    e.preventDefault()
+    const subject = encodeURIComponent(`[${form.topic}] from ${form.name || 'website visitor'}`)
+    const body = encodeURIComponent(`${form.msg}\n\n— ${form.name}\n${form.email}`)
+    window.location.href = `mailto:${company.email}?subject=${subject}&body=${body}`
+  }
+
+  return (
+    <>
+      <section className="on-dark" style={{ paddingBlock: 'calc(var(--nav-h) + var(--s-12)) var(--s-16)', position: 'relative', overflow: 'hidden' }}>
+        <div className="strata" />
+        <DrillBit size={480} stroke="rgba(63,198,242,.06)" accent="rgba(13,122,184,.06)"
+          style={{ position: 'absolute', right: -160, bottom: -200, animation: 'spin 80s linear infinite', pointerEvents: 'none' }} />
+
+        <div className="wrap" style={{ position: 'relative', display: 'grid', gap: 'var(--s-10)' }}>
+          <div style={{ display: 'grid', gap: 'var(--s-3)' }}>
+            <Reveal><span className="eyebrow">Contact</span></Reveal>
+            <Reveal delay={0.08}>
+              <h1 className="h-display" style={{ color: '#fff', fontSize: 'clamp(40px,6.4vw,88px)' }}>
+                Send the part number.<br /><span style={{ color: 'var(--aqua)' }}>We'll do the rest.</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={0.16}>
+              <p className="lead" style={{ color: 'var(--txt-dm)', maxWidth: 620 }}>
+                A photo, a spec sheet or just the machine model — quotations usually land within one working day.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="contact-grid">
+            {/* channels */}
+            <Reveal>
+              <div style={{ display: 'grid', gap: 'var(--s-2)', alignContent: 'start' }}>
+                {CHANNELS.map((c, i) => (
+                  <div key={c.k} className="card-d" style={{ padding: 'var(--s-3)', display: 'grid', gap: 6 }}>
+                    <span className="mono" style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--cyan)' }}>{c.k}</span>
+                    {c.href
+                      ? <a href={c.href} className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5, transition: 'color .25s' }}
+                          onMouseEnter={(e) => e.currentTarget.style.color = 'var(--aqua)'}
+                          onMouseLeave={(e) => e.currentTarget.style.color = 'var(--txt-d)'}>{c.v}</a>
+                      : <span className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5 }}>{c.v}</span>}
+                  </div>
+                ))}
+                <div className="card-d" style={{ padding: 'var(--s-3)', display: 'grid', gap: 6 }}>
+                  <span className="mono" style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--cyan)' }}>Working hours</span>
+                  <span style={{ color: 'var(--txt-d)' }}>Mon – Sat · 08:00 – 18:00 (EET)</span>
+                  <span className="muted" style={{ fontSize: 13.5 }}>Urgent breakdown? Call the mobile lines any day.</span>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* form */}
+            <Reveal delay={0.12}>
+              <form onSubmit={submit} className="card-d" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
+                <div className="grid-2" style={{ gap: 'var(--s-3)' }}>
+                  <div className="field">
+                    <label htmlFor="cf-name">Your name</label>
+                    <input id="cf-name" value={form.name} onChange={set('name')} placeholder="e.g. Karim Mansour" required />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="cf-email">Email</label>
+                    <input id="cf-email" type="email" value={form.email} onChange={set('email')} placeholder="you@company.com" required />
+                  </div>
+                </div>
+                <div className="field">
+                  <label htmlFor="cf-topic">Topic</label>
+                  <select id="cf-topic" value={form.topic} onChange={set('topic')}>
+                    <option>Request a quote</option>
+                    <option>Equipment rental</option>
+                    <option>Spare parts enquiry</option>
+                    <option>Drilling services</option>
+                    <option>Something else</option>
+                  </select>
+                </div>
+                <div className="field">
+                  <label htmlFor="cf-msg">Machine, part number or job details</label>
+                  <textarea id="cf-msg" value={form.msg} onChange={set('msg')}
+                    placeholder="e.g. Need 2 × mud pump fluid ends for Gardner Denver PZ-9, delivery to Port Sudan." required />
+                </div>
+                <button type="submit" className="btn btn--fill" style={{ justifySelf: 'start' }}>
+                  Send enquiry <span className="arr">→</span>
+                </button>
+                <p className="muted mono" style={{ fontSize: 12 }}>Opens your mail app — nothing is stored on this site.</p>
+              </form>
+            </Reveal>
+          </div>
+        </div>
+
+        <style>{`
+          .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: var(--s-6); }
+          @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+          .field select option { color: var(--ink); }
+        `}</style>
+      </section>
+    </>
+  )
+}

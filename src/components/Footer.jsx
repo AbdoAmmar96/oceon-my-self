@@ -55,15 +55,6 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="foot-h">Equipment</h3>
-            <ul style={{ display: 'grid', gap: 12 }}>
-              {categories.slice(0, 6).map((c) => (
-                <li key={c.id}><Link to="/equipment" className="foot-link">{c.name}</Link></li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
             <h3 className="foot-h">Head office</h3>
             <ul className="mono" style={{ display: 'grid', gap: 12, fontSize: 13.5, color: 'var(--txt-dm)' }}>
               <li>{company.address}</li>
@@ -71,6 +62,15 @@ export default function Footer() {
               <li><a href={`tel:${company.phone.replace(/\s/g, '')}`} className="foot-link">{company.phone}</a></li>
               {company.mobiles.map((m) => (
                 <li key={m}><a href={`tel:${m.replace(/\s/g, '')}`} className="foot-link">{m}</a></li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="foot-h">Equipment</h3>
+            <ul style={{ display: 'grid', gap: 12 }}>
+              {categories.slice(0, 6).map((c) => (
+                <li key={c.id}><Link to="/equipment" className="foot-link">{c.name}</Link></li>
               ))}
             </ul>
           </div>
@@ -91,7 +91,7 @@ export default function Footer() {
       </div>
 
       <style>{`
-        .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr 1.3fr; gap: var(--s-8); }
+        .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.3fr 1.2fr; gap: var(--s-8); }
         @media (max-width: 980px) { .foot-grid { grid-template-columns: 1fr 1fr; gap: var(--s-6); } }
         @media (max-width: 600px) { .foot-grid { grid-template-columns: 1fr; } }
         .foot-h {

@@ -10,12 +10,51 @@ const CHANNELS = [
   { k: 'Mobile', v: company.mobiles.join('  ·  '), mono: true },
 ]
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function validate(f) {
+  const e = {}
+  const name = f.name.trim()
+  const email = f.email.trim()
+  const msg = f.msg.trim()
+
+  if (!name) e.name = 'Please enter your name.'
+  else if (name.length < 2) e.name = 'Name is too short.'
+
+  if (!email) e.email = 'Please enter your email.'
+  else if (!EMAIL_RE.test(email)) e.email = 'Enter a valid email address.'
+
+  if (!msg) e.msg = 'Tell us what you need.'
+  else if (msg.length < 10) e.msg = 'Please add a little more detail (at least 10 characters).'
+
+  return e
+}
+
 export default function Contact() {
   const [form, setForm] = useState({ name: '', email: '', topic: 'Request a quote', msg: '' })
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
+  const [errors, setErrors] = useState({})
+  const [touched, setTouched] = useState({})
+
+  const set = (k) => (e) => {
+    const next = { ...form, [k]: e.target.value }
+    setForm(next)
+    if (touched[k]) setErrors(validate(next))
+  }
+  const blur = (k) => () => {
+    setTouched((t) => ({ ...t, [k]: true }))
+    setErrors(validate(form))
+  }
 
   const submit = (e) => {
     e.preventDefault()
+    const found = validate(form)
+    setErrors(found)
+    setTouched({ name: true, email: true, msg: true })
+    if (Object.keys(found).length) {
+      const first = ['name', 'email', 'msg'].find((k) => found[k])
+      document.getElementById(`cf-${first}`)?.focus()
+      return
+    }
     const subject = encodeURIComponent(`[${form.topic}] from ${form.name || 'website visitor'}`)
     const body = encodeURIComponent(`${form.msg}\n\n— ${form.name}\n${form.email}`)
     window.location.href = `mailto:${company.email}?subject=${subject}&body=${body}`
@@ -67,15 +106,21 @@ export default function Contact() {
 
             {/* form */}
             <Reveal delay={0.12}>
-              <form onSubmit={submit} className="card-d" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
+              <form onSubmit={submit} noValidate className="card-d" style={{ padding: 'var(--s-5)', display: 'grid', gap: 'var(--s-3)' }}>
                 <div className="grid-2" style={{ gap: 'var(--s-3)' }}>
-                  <div className="field">
+                  <div className={`field${errors.name ? ' has-error' : ''}`}>
                     <label htmlFor="cf-name">Your name</label>
-                    <input id="cf-name" value={form.name} onChange={set('name')} placeholder="e.g. Karim Mansour" required />
+                    <input id="cf-name" value={form.name} onChange={set('name')} onBlur={blur('name')}
+                      placeholder="e.g. Karim Mansour"
+                      aria-invalid={!!errors.name} aria-describedby={errors.name ? 'cf-name-err' : undefined} />
+                    {errors.name && <span id="cf-name-err" className="field-err" role="alert">{errors.name}</span>}
                   </div>
-                  <div className="field">
+                  <div className={`field${errors.email ? ' has-error' : ''}`}>
                     <label htmlFor="cf-email">Email</label>
-                    <input id="cf-email" type="email" value={form.email} onChange={set('email')} placeholder="you@company.com" required />
+                    <input id="cf-email" type="email" value={form.email} onChange={set('email')} onBlur={blur('email')}
+                      placeholder="you@company.com"
+                      aria-invalid={!!errors.email} aria-describedby={errors.email ? 'cf-email-err' : undefined} />
+                    {errors.email && <span id="cf-email-err" className="field-err" role="alert">{errors.email}</span>}
                   </div>
                 </div>
                 <div className="field">
@@ -88,10 +133,12 @@ export default function Contact() {
                     <option>Something else</option>
                   </select>
                 </div>
-                <div className="field">
+                <div className={`field${errors.msg ? ' has-error' : ''}`}>
                   <label htmlFor="cf-msg">Machine, part number or job details</label>
-                  <textarea id="cf-msg" value={form.msg} onChange={set('msg')}
-                    placeholder="e.g. Need 2 × mud pump fluid ends for Gardner Denver PZ-9, delivery to Port Sudan." required />
+                  <textarea id="cf-msg" value={form.msg} onChange={set('msg')} onBlur={blur('msg')}
+                    placeholder="e.g. Need 2 × mud pump fluid ends for Gardner Denver PZ-9, delivery to Port Sudan."
+                    aria-invalid={!!errors.msg} aria-describedby={errors.msg ? 'cf-msg-err' : undefined} />
+                  {errors.msg && <span id="cf-msg-err" className="field-err" role="alert">{errors.msg}</span>}
                 </div>
                 <button type="submit" className="btn btn--fill" style={{ justifySelf: 'start' }}>
                   Send enquiry <span className="arr">→</span>
@@ -106,6 +153,17 @@ export default function Contact() {
           .contact-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: var(--s-6); }
           @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
           .field select option { color: var(--ink); }
+          .field.has-error input, .field.has-error textarea {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255,107,107,.15);
+          }
+          .field-err {
+            font-family: var(--f-mono); font-size: 12px; letter-spacing: .02em;
+            color: #ff8a8a; display: flex; align-items: center; gap: 6px;
+          }
+          .field-err::before { content: '!'; display: grid; place-items: center;
+            width: 15px; height: 15px; border-radius: 50%;
+            background: rgba(255,107,107,.2); color: #ff8a8a; font-weight: 700; font-size: 10px; }
         `}</style>
       </section>
     </>

@@ -7,8 +7,10 @@ const CHANNELS = [
   { k: 'Head office', v: company.address, mono: false },
   { k: 'Email', v: company.email, href: `mailto:${company.email}`, mono: true },
   { k: 'Phone — Cyprus', v: company.phone, href: `tel:${company.phone.replace(/\s/g, '')}`, mono: true },
-  { k: 'Mobile', v: company.mobiles.join('  ·  '), mono: true },
+  { k: 'Mobile', tels: company.mobiles, mono: true },
 ]
+
+const MAP_SRC = `https://maps.google.com/maps?q=${encodeURIComponent(company.mapsQuery)}&z=15&output=embed`
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -86,14 +88,21 @@ export default function Contact() {
             {/* channels */}
             <Reveal>
               <div style={{ display: 'grid', gap: 'var(--s-2)', alignContent: 'start' }}>
-                {CHANNELS.map((c, i) => (
+                {CHANNELS.map((c) => (
                   <div key={c.k} className="card-d" style={{ padding: 'var(--s-3)', display: 'grid', gap: 6 }}>
                     <span className="mono" style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--cyan)' }}>{c.k}</span>
-                    {c.href
-                      ? <a href={c.href} className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5, transition: 'color .25s' }}
-                          onMouseEnter={(e) => e.currentTarget.style.color = 'var(--aqua)'}
-                          onMouseLeave={(e) => e.currentTarget.style.color = 'var(--txt-d)'}>{c.v}</a>
-                      : <span className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5 }}>{c.v}</span>}
+                    {c.tels
+                      ? c.tels.map((t) => (
+                          <a key={t} href={`tel:${t.replace(/\s/g, '')}`} className="mono"
+                            style={{ color: 'var(--txt-d)', fontSize: 15, transition: 'color .25s', width: 'fit-content' }}
+                            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--aqua)'}
+                            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--txt-d)'}>{t}</a>
+                        ))
+                      : c.href
+                        ? <a href={c.href} className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5, transition: 'color .25s' }}
+                            onMouseEnter={(e) => e.currentTarget.style.color = 'var(--aqua)'}
+                            onMouseLeave={(e) => e.currentTarget.style.color = 'var(--txt-d)'}>{c.v}</a>
+                        : <span className={c.mono ? 'mono' : ''} style={{ color: 'var(--txt-d)', fontSize: c.mono ? 15 : 15.5 }}>{c.v}</span>}
                   </div>
                 ))}
                 <div className="card-d" style={{ padding: 'var(--s-3)', display: 'grid', gap: 6 }}>
@@ -147,6 +156,30 @@ export default function Contact() {
               </form>
             </Reveal>
           </div>
+
+          {/* location map */}
+          <Reveal delay={0.1}>
+            <div className="card-d" style={{ padding: 'var(--s-3)', display: 'grid', gap: 'var(--s-3)' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--s-2)' }}>
+                <div style={{ display: 'grid', gap: 6 }}>
+                  <span className="mono" style={{ fontSize: 11, letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--cyan)' }}>Find us</span>
+                  <span style={{ color: 'var(--txt-d)', fontSize: 15.5 }}>{company.address}</span>
+                </div>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.mapsQuery)}`}
+                  target="_blank" rel="noreferrer" className="mono foot-link"
+                  style={{ color: 'var(--aqua)', fontSize: 13.5 }}>
+                  Get directions →
+                </a>
+              </div>
+              <iframe
+                title="Ocean Drilling & Trading — Larnaca office location"
+                src={MAP_SRC}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                style={{ width: '100%', height: 360, border: 0, borderRadius: 'var(--r-s)', filter: 'grayscale(.25) contrast(1.05)' }}
+              />
+            </div>
+          </Reveal>
         </div>
 
         <style>{`

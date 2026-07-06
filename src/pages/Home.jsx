@@ -53,7 +53,7 @@ function Hero() {
             water-well and oilfield crews across three continents.
           </motion.p>
 
-          <motion.div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}
+          <motion.div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap', marginBottom: 'var(--s-4)' }}
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.74, duration: 0.7 }}>
             <Link to="/contact" className="btn btn--fill">Request a quote <span className="arr">→</span></Link>
             <Link to="/equipment" className="btn btn--ghost">Browse equipment</Link>

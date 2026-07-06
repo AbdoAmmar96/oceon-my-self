@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Reveal } from '../components/Shared.jsx'
 import { ProductCard, CTABand } from '../components/ProductCard.jsx'
@@ -7,7 +8,7 @@ import { categories, products, company } from '../data/site.js'
 
 const FILTERS = [
   { id: 'all', name: 'All equipment' },
-  ...categories.filter((c) => products.some((p) => p.cat === c.id)),
+  ...categories,
   { id: 'rent', name: 'Available for rent' },
 ]
 
@@ -84,6 +85,45 @@ export default function Equipment() {
             </AnimatePresence>
           </motion.div>
 
+          {shown.length === 0 && (
+            <Reveal>
+              <div className="cat-note">
+                <DrillBit size={40} stroke="var(--brand)" accent="var(--cyan)" style={{ flexShrink: 0, animation: 'spin 14s linear infinite' }} />
+                <p className="muted" style={{ fontSize: 15 }}>
+                  No units for this category are listed online yet — but we very likely have stock or can source it fast.
+                  Tell us the model or part number and we'll shortlist matching units:
+                  {' '}<a href={`mailto:${company.email}`} style={{ color: 'var(--brand)', fontWeight: 600 }}>{company.email}</a>
+                </p>
+              </div>
+            </Reveal>
+          )}
+
+          {/* full category range — all 13 categories from the live catalogue */}
+          <Reveal>
+            <div style={{ display: 'grid', gap: 'var(--s-3)', marginTop: 'var(--s-4)' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
+                <h2 style={{ fontFamily: 'var(--f-disp)', fontSize: 'clamp(24px,3vw,34px)', color: 'var(--ink)' }}>
+                  Browse every category
+                </h2>
+                <span className="mono muted" style={{ fontSize: 13, letterSpacing: '.1em' }}>
+                  {String(categories.length).padStart(2, '0')} CATEGORIES
+                </span>
+              </div>
+              <div className="grid-3">
+                {categories.map((c) => (
+                  <Link key={c.id} to="/contact" className="cat-card">
+                    <DrillBit size={30} stroke="var(--brand)" accent="var(--cyan)" style={{ flexShrink: 0 }} />
+                    <span style={{ display: 'grid', gap: 4 }}>
+                      <span className="cat-card__name">{c.name}</span>
+                      <span className="cat-card__note">{c.note}</span>
+                    </span>
+                    <span className="cat-card__arr mono" aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
           <Reveal>
             <div className="cat-note">
               <DrillBit size={40} stroke="var(--brand)" accent="var(--cyan)" style={{ flexShrink: 0, animation: 'spin 14s linear infinite' }} />
@@ -107,6 +147,20 @@ export default function Equipment() {
           }
           .filter:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-2px); }
           .filter.is-on { background: var(--grad-cta); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(13,122,184,.35); }
+          .cat-card {
+            display: flex; align-items: center; gap: var(--s-2);
+            padding: 18px var(--s-2); background: #fff;
+            border: 1px solid var(--line-l); border-radius: var(--r-m);
+            transition: border-color .3s var(--ease), transform .3s var(--ease), box-shadow .3s var(--ease);
+          }
+          .cat-card:hover {
+            border-color: var(--brand); transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(13,122,184,.14);
+          }
+          .cat-card__name { font-weight: 600; color: var(--ink); font-size: 15.5px; line-height: 1.25; }
+          .cat-card__note { color: var(--ink-2); font-size: 13px; }
+          .cat-card__arr { margin-left: auto; color: var(--brand); opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .3s; }
+          .cat-card:hover .cat-card__arr { opacity: 1; transform: translateX(0); }
           .cat-note {
             display: flex; gap: var(--s-3); align-items: center;
             padding: var(--s-4); border: 1px dashed rgba(13,122,184,.45);

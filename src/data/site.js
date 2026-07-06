@@ -12,6 +12,7 @@ export const company = {
   mobiles: ['+353 87 170 2860', '+213 541 21 54 88'],
   address: 'Faneromenis 148, 3rd floor, Office 301, 6035 Larnaca, Cyprus',
   addressShort: 'Larnaca · Cyprus',
+  mapsQuery: 'Faneromenis 148, 6035 Larnaca, Cyprus',
   social: {
     facebook: 'https://www.facebook.com/ocean.drilling',
     twitter: 'https://twitter.com/OceanDrilling',

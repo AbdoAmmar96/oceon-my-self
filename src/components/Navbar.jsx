@@ -32,16 +32,17 @@ export default function Navbar() {
         style={{
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
           height: 'var(--nav-h)',
-          transition: 'background .4s var(--ease), border-color .4s, backdrop-filter .4s',
-          background: scrolled ? 'rgba(4,22,35,.78)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(14px)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(14px)' : 'none',
-          borderBottom: `1px solid ${scrolled ? 'var(--line-d)' : 'transparent'}`,
+          transition: 'background .4s var(--ease), border-color .4s, backdrop-filter .4s, box-shadow .4s',
+          background: scrolled ? 'rgba(238,246,251,.92)' : 'rgba(238,246,251,.82)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          borderBottom: `1px solid ${scrolled ? 'var(--line-l)' : 'rgba(215,231,241,.6)'}`,
+          boxShadow: scrolled ? '0 8px 30px rgba(12,30,43,.10)' : 'none',
         }}
       >
         <div className="wrap" style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 'var(--s-3)' }}>
           <Link to="/" aria-label="Ocean Drilling & Trading — home" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <img src="/images/logo-light.png" alt="" style={{ height: 80, width: 'auto', filter: 'drop-shadow(0 2px 8px rgba(0,0,0,.5))' }} />
+            <img src="/images/logo.png" alt="" style={{ height: 80, width: 'auto', filter: 'drop-shadow(0 1px 3px rgba(12,30,43,.15))' }} />
           </Link>
 
           <nav className="nav-desktop" aria-label="Main">
@@ -128,7 +129,7 @@ export default function Navbar() {
         .nav-link {
           font-family: var(--f-mono); font-size: 13px; font-weight: 500;
           letter-spacing: .14em; text-transform: uppercase;
-          color: var(--txt-dm); position: relative; padding-block: 6px;
+          color: var(--ink-2); position: relative; padding-block: 6px;
           transition: color .3s;
         }
         .nav-link::after {
@@ -137,11 +138,12 @@ export default function Navbar() {
           transform: scaleX(0); transform-origin: left;
           transition: transform .35s var(--ease);
         }
-        .nav-link:hover { color: var(--txt-d); }
-        .nav-link.is-active { color: var(--aqua); }
+        .nav-link:hover { color: var(--ink); }
+        .nav-link.is-active { color: var(--brand); }
         .nav-link.is-active::after, .nav-link:hover::after { transform: scaleX(1); }
         .burger { display: none; position: relative; z-index: 102; width: 44px; height: 44px; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
-        .burger span { display: block; width: 24px; height: 2px; background: var(--txt-d); transition: transform .3s var(--ease), opacity .3s; }
+        .burger span { display: block; width: 24px; height: 2px; background: var(--ink); transition: transform .3s var(--ease), opacity .3s, background .3s; }
+        .burger[aria-expanded="true"] span { background: var(--white); }
         @media (max-width: 880px) {
           .nav-desktop, .nav-cta { display: none; }
           .burger { display: flex; }
